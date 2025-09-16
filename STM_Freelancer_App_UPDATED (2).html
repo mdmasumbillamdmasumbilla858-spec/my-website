@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+
+<html lang="bn">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>STM Freelancer</title>
+<style>
+  body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#f4f8ff;margin:0;padding:10px;display:flex;justify-content:center}
+  .app{width:100%;max-width:100%;}
+  .card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,0.08);margin-bottom:10px}
+  h1,h3,h4{margin:0 0 6px;color:#0b66c2;font-size:16px;word-wrap:break-word}
+  .muted{color:#666;font-size:12px;word-wrap:break-word}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  button{background:#0b66c2;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:13px;white-space:nowrap}
+  button.ghost{background:#eef4ff;color:#0b66c2}
+  input,select,textarea{width:100%;padding:6px;border-radius:6px;border:1px solid #ccd;box-sizing:border-box;font-size:13px}
+  .table-container{width:100%;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border:1px solid #e1e7ef;padding:6px;text-align:center;white-space:normal}
+  th{background:#0b66c2;color:#fff}
+  .status{padding:5px;border-radius:6px;font-size:12px}
+  .inactive{background:#fff0f0;color:#900}
+  .active{background:#f0fff0;color:#080}
+  .pill{display:inline-block;padding:4px 6px;background:#f1f7ff;border-radius:999px;color:#0b66c2;font-weight:600;font-size:12px}
+  .small{font-size:12px;color:#555;word-break:break-word}
+  .actions button{margin:2px 2px}
+  .hidden{display:none}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  a.wh{color:#128C7E;text-decoration:none;font-weight:600;font-size:12px;word-wrap:break-word}
+
+.role-btn {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  background:#0b66c2;
+  color:#fff;
+  border:none;
+  padding:12px;
+  font-size:15px;
+  font-weight:600;
+  border-radius:10px;
+  cursor:pointer;
+  transition:0.3s;
+}
+.role-btn img {
+  width:24px;
+  height:24px;
+}
+.role-btn:hover {
+  background:#094a8f;
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<div class="card">
+<h1>🧑‍💻 STM Freelancer</h1>
+<div class="muted">Support (24/7): <a class="wh" href="https://wa.me/01402930807" target="_blank">01402930807</a></div>
+<div id="statusWrap" style="margin-top:10px">
+<button id="btnMenuFloating" style="position:fixed;right:14px;top:12px;z-index:1200;background:#2b66b2;color:#fff;border:0;padding:8px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.2);cursor:pointer">☰</button>
+<div class="status inactive" id="statusBox">❌ ID Status: Not logged in</div>
+</div>
+<div class="flex-between" style="margin-top:12px">
+<div class="row">
+<button class="ghost" id="btnChangeUser">🔁 Login / Change Phone</button>
+<button id="btnDashboard">🏠 Dashboard</button>
+<button id="btnProfile">👤 Profile</button>
+<button id="btnCourses">📚 Courses</button>
+<button id="btnLoginType">🔐 Login</button>
+<button id="btnPassbook">📘 Passbook</button>
+<button id="btnTasks">🧾 Tasks</button>
+<button id="btnForms">📝 Forms</button>
+<button id="btnWithdraw">💳 Withdraw</button>
+<button id="btnAdmin" style="display:none">🔒 Admin</button>
+<button id="btnSupport">🆘 Support</button>
+<button id="btnWorkReport" style="display:none">📊 Work Report</button></div>
+<div class="small">Owner (bKash): <span class="pill">01876373921</span> | Nagad: <span class="pill">01944010872</span></div>
+</div>
+</div>
+<!-- Dashboard -->
+<div class="card" id="dashboardCard">
+<div class="flex-between">
+<div>
+<div class="small">Welcome, <strong id="userLabel">Guest</strong></div>
+<div class="muted" id="userPhone"></div>
+</div>
+<div>
+<div class="small">Total Income</div>
+<div style="font-size:20px;font-weight:700">৳<span id="totalIncome">0</span></div><div class="small">Available Balance (after Withdraw)</div><div style="font-size:18px;font-weight:600;color:#080">৳<span id="availBalance">0</span></div>
+</div>
+</div>
+<hr/>
+<div class="row" style="margin-top:8px">
+<div style="flex:1">
+<div class="small">Status</div>
+<div class="status inactive" id="dashStatus">Inactive</div>
+<div style="margin-top:10px">
+<input id="unlockCode" placeholder="Enter Unlock Code"/>
+<button onclick="unlockWithCode()">🔓 Unlock ID</button>
+</div>
+</div>
+<div style="flex:1">
+<div class="small">Pending Tasks</div>
+<div class="pill" id="pendingCount">0</div>
+</div>
+<div style="flex:1">
+<div class="small">Withdraw Pending</div>
+<div class="pill" id="withdrawCount">0</div>
+</div>
+</div>
+</div>
+<!-- Tasks -->
+<div class="card hidden" id="tasksCard">
+<h3>🛠️ Tasks (Stepwise unlock)</h3>
+<div class="muted">কাজগুলো কঠিন হবে — প্রমাণ (link/screenshot) জমা দিতে হবে। Photo Editing শেষ না হলে Video Editing লক থাকবে।</div>
+<div style="margin-top:12px">
+<label>Task Category</label>
+<select id="taskCategory">
+<option value="">Select task</option>
+<option value="data">Data Entry</option>
+<option value="photo">Photo Editing</option>
+<option value="video">Video Editing</option>
+<option value="graphic">Graphic Design</option>
+<option value="doc_edit">Document Editing</option>
+</select>
+<div class="muted" id="taskNote" style="margin-top:8px"></div>
+<label style="margin-top:10px">Proof Link / Screenshot Link (required)</label>
+<input id="taskLink" placeholder="Paste Facebook/YouTube/Imgur link here"/>
+<div style="margin-top:10px; text-align:center">
+<button id="submitTaskBtn">✅ Submit Task Proof</button>
+</div>
+<div class="small muted" id="taskMsg" style="margin-top:8px"></div>
+</div>
+<hr/>
+<h4>Your Submitted Tasks</h4>
+<div class="table-container"><table>
+<thead><tr><th>#</th><th>Task</th><th>Proof</th><th>Status</th><th>Reward</th></tr></thead>
+<tbody id="myTasksBody"></tbody>
+</table></div>
+</div>
+<!-- Forms (Form Fill-up) -->
+<div class="card hidden" id="formsCard">
+<h3>📝 Form Fill-up</h3>
+<div class="muted">Active হতে হবে তারপর অন্যের তথ্য দিয়ে Form Fill-up করতে পারবেন। Submitted forms দেখতে পারবেন Owner + 2 Trainers.</div>
+<div id="formSection" style="margin-top:10px">
+<label>First Name*</label><input id="f_first" placeholder="First name"/>
+<label>Last Name*</label><input id="f_last" placeholder="Last name"/>
+<label>Language*</label><input id="f_lang" placeholder="Bangla / English"/>
+<label>Country*</label><input id="f_country" placeholder="Country"/>
+<label>WhatsApp No*</label><input id="f_whatsapp" placeholder="01XXXXXXXXX"/>
+<label>Email</label><input id="f_email" placeholder="Optional"/>
+<label>Reference No</label><input id="f_ref" placeholder="Optional"/>
+<label>Password*</label><input id="f_pass" placeholder="Choose a password"/>
+<div style="margin-top:10px;text-align:center">
+<button id="submitFormBtn">✅ Submit Form</button>
+</div>
+<div class="small muted" id="formMsg" style="margin-top:8px"></div>
+</div>
+<hr/>
+<h4>Pending Forms (Owner + Trainers only)</h4>
+<div class="table-container"><table>
+<thead><tr><th>#</th><th>Name</th><th>WhatsApp</th><th>Country</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="pendingFormsBody"></tbody>
+</table></div>
+</div>
+<!-- Role Request Card -->
+<div class="card hidden" id="roleRequestCard">
+<h3>📝 Apply For Role</h3>
+<div class="muted">আপনি কোনো সাব-অ্যাডমিন রোল (Trainer/Team Leader/Controller ইত্যাদি) নিতে চাইলে এখানে আবেদন করুন — Owner অনুমোদন করবেন।</div>
+<div style="margin-top:12px">
+<label>Choose Role</label>
+<div id="roleOptions" style="display:flex;flex-direction:column;gap:12px;margin-top:15px">
+<button class="role-btn" onclick="chooseRole('trainer')">
+<img src="https://img.icons8.com/color/48/training.png"/> Trainer
+  </button>
+<button class="role-btn" onclick="chooseRole('team_leader')">
+<img src="https://img.icons8.com/color/48/conference-call.png"/> Team Leader
+  </button>
+<button class="role-btn" onclick="chooseRole('senior_team_leader')">
+<img src="https://img.icons8.com/color/48/medal.png"/> Senior Team Leader
+  </button>
+<button class="role-btn" onclick="chooseRole('teacher')">
+<img src="https://img.icons8.com/color/48/teacher.png"/> Teacher
+  </button>
+<button class="role-btn" onclick="chooseRole('checker')">
+<img src="https://img.icons8.com/color/48/checkmark.png"/> Checker
+  </button>
+<button class="role-btn" onclick="chooseRole('accountant')">
+<img src="https://img.icons8.com/color/48/accounting.png"/> Accountant
+  </button>
+<button class="role-btn" onclick="chooseRole('controller')">
+<img src="https://img.icons8.com/color/48/security-checked.png"/> Controller
+  </button>
+<button class="role-btn" onclick="chooseRole('telecaller')">
+<img src="https://img.icons8.com/color/48/phone.png"/> Telecaller
+  </button>
+<button class="role-btn" onclick="chooseRole('councilor')">
+<img src="https://img.icons8.com/color/48/target.png"/> Councilor
+  </button>
+<button class="role-btn" onclick="chooseRole('dream_leader')">
+<img src="https://img.icons8.com/color/48/star.png"/> Dream Leader
+  </button>
+</div>
+<input id="req_role" type="hidden"/>
+<label style="margin-top:8px">Why do you want this role? (short note)</label>
+<textarea id="req_note" placeholder="Write a short reason" rows="3"></textarea>
+<div style="margin-top:10px;text-align:center">
+<button id="submitRoleReqBtn">✅ Submit Role Request</button>
+</div>
+<div class="small muted" id="roleReqMsg" style="margin-top:8px"></div>
+</div>
+<hr/>
+<h4>Your Role Requests</h4>
+<div class="table-container"><table>
+<thead><tr><th>#</th><th>Role</th><th>Note</th><th>Status</th><th>Time</th></tr></thead>
+<tbody id="myRoleReqsBody"></tbody>
+</table></div>
+</div>
+<!-- Withdraw -->
+<div class="card hidden" id="withdrawCard">
+<h3>💳 Withdraw</h3>
+<div class="muted">Withdraw will be sent via bKash or Nagad. Default numbers shown.</div>
+<label>Amount (৳)</label><input id="withdrawAmt" placeholder="Amount to withdraw" type="number"/>
+<label>Method</label>
+<select id="withdrawMethod">
+<option value="bkash">bKash (01876373921)</option>
+<option value="nagad">Nagad (01944010872)</option>
+</select>
+<label>Receiver Number</label><input id="withdrawRecv" value="01944010872"/>
+<div style="margin-top:10px;text-align:center"><button id="submitWithdrawBtn">✅ Submit Withdraw Request</button></div>
+<div class="small muted" id="withdrawMsg" style="margin-top:8px"></div>
+<hr/>
+<h4>Withdraw Requests (Owner view)</h4>
+<div class="table-container"><table>
+<thead><tr><th>#</th><th>User</th><th>Amount</th><th>Number</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="withdrawsBody"></tbody>
+</table></div>
+</div>
+<!-- Admin Panel -->
+<!-- Profile -->
+<div class="card hidden" id="profileCard">
+<h3>👤 Profile</h3>
+<div class="muted">Your personal information and referral details.</div>
+<div style="margin-top:12px;display:flex;gap:12px;align-items:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#e9eef8;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)">👤</div>
+<div>
+<div id="pf_name" style="font-weight:700;font-size:18px">Guest</div>
+<div class="small" id="pf_id"></div>
+</div>
+</div>
+<hr/>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div class="small" style="font-weight:700">Email</div><div class="small muted" id="pf_email"></div>
+<div class="small" style="font-weight:700">Country</div><div class="small muted" id="pf_country"></div>
+<div class="small" style="font-weight:700">Language</div><div class="small muted" id="pf_lang"></div>
+<div class="small" style="font-weight:700">Phone</div><div class="small muted" id="pf_phone"></div>
+<div class="small" style="font-weight:700">WhatsApp</div><div class="small muted" id="pf_whatsapp"></div>
+<div class="small" style="font-weight:700">Role</div><div class="small muted" id="pf_role"></div>
+<div class="small" style="font-weight:700">Reference</div><div class="small muted" id="pf_ref"></div>
+<div class="small" style="font-weight:700">Balance</div><div class="small muted" id="pf_balance">0</div>
+<div class="small" style="font-weight:700">Team Leader Id</div><div class="small muted" id="pf_team"></div>
+<div class="small" style="font-weight:700">Trainer Id</div><div class="small muted" id="pf_trainer"></div>
+<div class="small" style="font-weight:700">Registration Link</div><div><button id="pf_share_btn">Share</button></div>
+</div>
+<hr/>
+<h4>Support</h4>
+<div class="row"><button onclick="openWhats(TRAINERS[0])">Team Leader WhatsApp</button><button onclick="openWhats(SUPPORT)">Trainer WhatsApp</button></div>
+
+<div style="margin-top:10px;">
+<label><b>Upload Profile Picture:</b></label><br/>
+<input accept="image/*" id="profilePicInput" type="file"/>
+<div><img id="profilePicPreview" src="" style="max-width:120px;margin-top:5px;display:none;border-radius:8px;"/></div>
+</div>
+</div>
+<!-- Passbook -->
+<div class="card hidden" id="passbookCard">
+<h3>📘 Passbook</h3>
+<div class="muted">Last transactions (credits and debits)</div>
+<div style="margin-top:10px">
+<div class="row"><button id="btnCreditHist">Credit History</button><button id="btnDebitHist">Debit History</button></div>
+<div class="table-container" style="margin-top:12px">
+<table id="passbookTable"><thead><tr><th>#</th><th>Type</th><th>Source</th><th>Amount</th><th>Description</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+</div>
+<div class="card hidden" id="adminCard">
+<h3>🔒 Admin / Trainer Panel</h3>
+<div class="muted">Owner (01876373921) can activate users, approve tasks and withdraws. Trainers can view pending forms and approve tasks.</div>
+<h4>All Submitted Tasks</h4>
+<div class="table-container"><table>
+<thead><tr><th>#</th><th>User</th><th>Task</th><th>Proof</th><th>Status</th><th>Reward</th><th>Action</th></tr></thead>
+<tbody id="allTasksBody"></tbody>
+</table></div>
+<hr/>
+<h4>Pending Forms</h4>
+<div class="table-container"><table>
+<thead><tr><th>#</th><th>Name</th><th>WhatsApp</th><th>Submitted By</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="adminFormsBody"></tbody>
+</table></div>
+<hr/>
+<h4>Set Featured Player (Owner only)</h4>
+<label>User Phone</label><input id="fp_phone" placeholder="User phone"/>
+<label>Image Link</label><input id="fp_img" placeholder="Image URL (optional)"/>
+<button onclick="setFeaturedPlayer()">✅ Set Featured Player</button>
+<button onclick="clearFeaturedPlayer()">❌ Clear</button>
+<div class="small muted" id="fp_msg"></div><hr/><h4>Splash Image (Owner Only)</h4><button onclick="setSplashImageFromFile()">📂 Upload Splash Image</button> <button onclick="clearSplashImage()">❌ Clear</button>
+</div>
+<hr/>
+<h4>Pending Role Requests</h4>
+<div class="table-container"><table>
+<thead><tr><th>#</th><th>User</th><th>Role</th><th>Note</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="roleRequestsBody"></tbody>
+</table></div>
+<hr/>
+<h4>Set Unlock Code</h4>
+<input id="adminUnlockCode" placeholder="New Unlock Code"/>
+<button onclick="setUnlockCode()">Update Code</button>
+<div style="height:28px"></div>
+<!-- Courses Page -->
+<!-- Conversion Report (Admin/Trainer/Team Leader/Checker/Councilor only) -->
+<div class="card hidden" id="conversionCard">
+<h3>📊 Conversion Report</h3>
+<div class="muted">শুধু Owner, Trainer, Team Leader, Checker, Councilor এই রিপোর্ট দেখতে পারবেন।</div>
+<hr/>
+<div class="table-container">
+<table id="conversionTable">
+<thead><tr><th>#</th><th>Date</th><th>Active Users</th><th>Inactive Users</th><th>Converted Today</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<div class="card hidden" id="coursesCard">
+<h3>📚 Courses</h3>
+<div class="muted">Join live classes — click Join Class to open meeting link.</div>
+<div style="margin-top:12px;display:flex;flex-direction:column;gap:18px">
+<div class="card" style="box-shadow:0 6px 18px rgba(0,0,0,0.06);padding:20px">
+<div style="text-align:center"><img alt="meet" src="https://img.icons8.com/fluency/48/000000/google-meet.png"/></div>
+<h4 style="text-align:center;margin:8px 0">Photo Editing</h4>
+<div style="text-align:center"><button class="ghost" onclick="joinClass('https://meet.google.com/erx-kpjg-squ')">Join Class</button></div>
+</div>
+<div class="card" style="box-shadow:0 6px 18px rgba(0,0,0,0.06);padding:20px">
+<div style="text-align:center"><img alt="meet" src="https://img.icons8.com/fluency/48/000000/google-meet.png"/></div>
+<h4 style="text-align:center;margin:8px 0">Video Editing</h4>
+<div style="text-align:center"><button class="ghost" onclick="joinClass('https://meet.google.com/wnm-bcbx-rqj')">Join Class</button></div>
+</div>
+<div class="card" style="box-shadow:0 6px 18px rgba(0,0,0,0.06);padding:20px">
+<div style="text-align:center"><img alt="meet" src="https://img.icons8.com/fluency/48/000000/google-meet.png"/></div>
+<h4 style="text-align:center;margin:8px 0">Lead Generation</h4>
+<div style="text-align:center"><button class="ghost" onclick="joinClass('https://meet.google.com/izc-esyc-vrp')">Join Class</button></div>
+</div>
+<div class="card" style="box-shadow:0 6px 18px rgba(0,0,0,0.06);padding:20px">
+<div style="text-align:center"><img alt="meet" src="https://img.icons8.com/fluency/48/000000/google-meet.png"/></div>
+<h4 style="text-align:center;margin:8px 0">Social Marketing</h4>
+<div style="text-align:center"><button class="ghost" onclick="joinClass('https://meet.google.com/dqz-nwdq-cqt')">Join Class</button></div>
+</div>
+</div>
+</div>
+<!-- Login Type Page -->
+<div class="card hidden" id="loginTypeCard">
+<h3>🔐 Login Options</h3>
+<div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">
+<button class="ghost" onclick="showLoginForm('student')">Student Login</button>
+<button onclick="showLoginForm('subadmin')" style="background:#ff7a18;color:#fff;border:0;padding:10px;border-radius:8px">SubAdmin Login</button>
+<button onclick="showLoginForm('admin')" style="background:#0b66c2;color:#fff;border:0;padding:10px;border-radius:8px">Admin Login</button>
+</div>
+</div>
+<!-- Registration / Sign Up Card -->
+<div class="card hidden" id="registerCard">
+<h3>📝 Register</h3>
+<div class="muted">Fill the form to register. If WhatsApp/phone already exists you'll get an error.</div>
+<div style="margin-top:10px">
+<label>Full Name*</label><input id="r_name" placeholder="Full name"/>
+<label>Choose Your Country*</label><select id="r_country"><option>Bangladesh</option><option>India</option></select>
+<label>Enter Whatsapp No (auto use phone)</label><input id="r_whatsapp" placeholder="01XXXXXXXXX"/>
+<label>Enter Email Address</label><input id="r_email" placeholder="email@example.com"/>
+<label>Enter Reference No.</label><input id="r_ref" placeholder="reference no"/>
+<label>Password</label><input id="r_pass" placeholder="Choose password" type="password"/>
+<div style="margin-top:10px;text-align:center"><button id="r_submit">Sign Up</button></div>
+<div class="small muted" id="r_msg" style="margin-top:8px"></div>
+</div>
+</div>
+<!-- Reference List Page -->
+<div class="card hidden" id="refsCard">
+<h3>Reference List (Inactive)</h3>
+<div class="muted">Search by Date, Month or User Id</div>
+<div style="margin-top:12px">
+<input id="ref_date" placeholder="Date (YYYY-MM-DD)"/>
+<input id="ref_month" placeholder="Month (MM)"/>
+<input id="ref_user" placeholder="User Id"/>
+<div style="margin-top:8px;text-align:center"><button id="ref_search">Search</button></div>
+<div class="table-container" style="margin-top:12px"><table id="refResults"><thead><tr><th>#</th><th>User</th><th>Date</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+<!-- Navigation Drawer (overlay) -->
+<div class="hidden" id="navDrawer" style="position:fixed;left:0;top:0;bottom:0;width:78%;max-width:320px;background:#0f2b59;color:#fff;z-index:2000;padding:18px;box-shadow:4px 0 18px rgba(0,0,0,0.4);overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font-weight:700;font-size:18px">Menu</div><div id="navClose" style="cursor:pointer">✕</div>
+</div>
+<div style="margin-top:18px;display:flex;flex-direction:column;gap:12px">
+<a href="#" onclick="hideAll();el('dashboardCard').classList.remove('hidden');return false" style="color:#fff;text-decoration:none">Home</a>
+<a href="#" onclick="hideAll();el('profileCard').classList.remove('hidden');return false" style="color:#fff;text-decoration:none">Profile</a>
+<a href="#" onclick="hideAll();el('coursesCard').classList.remove('hidden');return false" style="color:#fff;text-decoration:none">Courses</a>
+<a href="#" onclick="hideAll();el('tasksCard').classList.remove('hidden');return false" style="color:#fff;text-decoration:none">Tasks</a>
+<a href="#" onclick="hideAll();el('formsCard').classList.remove('hidden');return false" style="color:#fff;text-decoration:none">References</a>
+<a href="#" onclick="hideAll();el('passbookCard').classList.remove('hidden');return false" style="color:#fff;text-decoration:none">Passbook</a>
+<a href="#" onclick="hideAll();el('supportCard').classList.remove('hidden');return false" style="color:#fff;text-decoration:none">Support</a>
+<a href="#" onclick="hideAll();el('conversionCard').classList.remove('hidden');renderConversion();return false" style="color:#fff;text-decoration:none">Conversion Report</a>
+<a href="#" onclick="logout()" style="color:#fff;text-decoration:none;margin-top:18px;padding:10px;background:linear-gradient(90deg,#ff7a18,#ff3db2);border-radius:10px;display:inline-block">Log Out</a>
+</div>
+</div>
+<div class="card hidden" id="featuredPlayerCard">
+<h3>🏆 Featured Player</h3>
+<div class="muted">Owner যে ইউজারকে সিলেক্ট করবে শুধু সেই দেখাবে</div>
+<div id="featuredContent" style="text-align:center; margin-top:10px">
+<div style="width:100px;height:100px;border-radius:50%;background:#e9eef8;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:40px">👤</div>
+<div id="featuredName" style="margin-top:8px;font-weight:700"></div>
+</div>
+</div>
+<div class="card" id="supportCard">
+<h3>📞 Helpline</h3>
+<div style="margin-top:10px">
+<div style="margin-bottom:8px">
+<a href="https://wa.me/qr/PQLADAUCWXHHD1" target="_blank"><button>Helpline Link 1</button></a>
+</div>
+<div style="margin-bottom:8px">
+<a href="https://wa.me/qr/HG2NVKM36UFLJ1" target="_blank"><button>Helpline Link 2</button></a>
+</div>
+<div style="margin-bottom:8px">
+<a href="https://chat.whatsapp.com/C4lqzk8V4pAKUNxqrvYUGH?mode=ems_copy_t" target="_blank"><button>Helpline Link 3</button></a>
+</div>
+</div>
+<div style="margin-bottom:8px"><a href="https://wa.me/qr/YGI5V4LYH7UCP1" target="_blank"><button>Helpline Link 4</button></a></div><hr/>
+<div style="margin-top:10px">
+<div style="margin-bottom:8px">
+</div>
+</div>
+</div>
+<hr/>
+<div style="margin-top:10px">
+<div style="margin-bottom:8px">
+</div>
+</div></div>
+<script>
+/* App config */
+const OWNER = "01876373921";
+const TRAINERS = ["01402930807","01921321656"];
+const SUPPORT = "01402930807";
+const BKASH = "01876373921";
+const NAGAD = "01944010872";
+
+/* Storage keys */
+const LS_ACTIVE = "ms_active";
+const LS_FORMS = "ms_forms";
+const LS_TASKS = "ms_tasks";
+const LS_WITHDRAWS = "ms_withdraws";
+
+let currentUser = null;
+let activeUsers = JSON.parse(localStorage.getItem(LS_ACTIVE) || "[]");
+let forms = JSON.parse(localStorage.getItem(LS_FORMS) || "[]");
+let tasks = JSON.parse(localStorage.getItem(LS_TASKS) || "[]");
+let withdraws = JSON.parse(localStorage.getItem(LS_WITHDRAWS) || "[]");
+
+/* Helper save */
+function saveAll(){ localStorage.setItem(LS_ACTIVE, JSON.stringify(activeUsers)); localStorage.setItem(LS_FORMS, JSON.stringify(forms)); localStorage.setItem(LS_TASKS, JSON.stringify(tasks)); localStorage.setItem(LS_WITHDRAWS, JSON.stringify(withdraws)); }
+
+/* Utilities */
+function el(id){return document.getElementById(id);}
+function showMsg(id,txt,autoHide=true){ el(id).textContent = txt; if(autoHide) setTimeout(()=>el(id).textContent='',8000); }
+
+/* Login / User */
+function promptLogin(){
+  const p = prompt("আপনার ফোন নম্বর দিন (Country code optional):");
+  if(!p) return;
+  currentUser = p.trim();
+  el("userLabel").textContent = currentUser;
+  el("userPhone").textContent = currentUser === OWNER ? "Owner" : "";
+  refreshUI();
+}
+
+/* UI control */
+function refreshUI(){
+  const isActive = activeUsers.includes(currentUser);
+  el("statusBox").textContent = currentUser ? (currentUser===OWNER ? "✅ ID Status: Owner" : (isActive ? "✅ ID Status: Active" : "❌ ID Status: Inactive")) : "❌ ID Status: Not logged in";
+  el("statusBox").className = "status " + (currentUser && (currentUser===OWNER || isActive) ? "active":"inactive");
+  el("dashStatus").textContent = el("statusBox").textContent;
+  // calculate income (approved tasks)
+  const myIncome = tasks.filter(t=>t.user===currentUser && t.status==="approved").reduce((s,i)=>s+i.reward,0)
+                  + (forms.filter(f=>f.whatsapp===currentUser && f.status==="activated").length * 150);
+  el("totalIncome").textContent = myIncome;
+  // calculate available balance = total income - approved withdraws
+  const withdrawPaid = withdraws.filter(w=>w.user===currentUser && w.status==="Paid").reduce((s,i)=>s+i.amount,0);
+  const availBal = myIncome - withdrawPaid;
+  el("availBalance").textContent = availBal;
+
+  el("pendingCount").textContent = tasks.filter(t=>t.user===currentUser && t.status==="pending").length + forms.filter(f=>f.submittedBy===currentUser && f.status==="pending").length;
+  el("withdrawCount").textContent = withdraws.filter(w=>w.status==="pending").length;
+  el("btnAdmin").style.display = (currentUser===OWNER || TRAINERS.includes(currentUser)) ? "inline-block" : "none";
+  el("adminCard").style.display = (currentUser===OWNER || TRAINERS.includes(currentUser)) ? "block":"none";
+  renderMyTasks(); renderAllTasks(); renderPendingForms(); renderAdminForms(); renderWithdraws(); renderRoleRequests(); renderMyRoleRequests();
+}
+
+/* Navigation */
+el("btnChangeUser").addEventListener("click", ()=>promptLogin());
+el("btnDashboard").addEventListener("click", ()=>{ hideAll(); el("dashboardCard").classList.remove("hidden"); });
+el("btnTasks").addEventListener("click", ()=>{ hideAll(); el("tasksCard").classList.remove("hidden"); });
+el("btnForms").addEventListener("click", ()=>{ hideAll(); el("formsCard").classList.remove("hidden"); });
+el("btnWithdraw").addEventListener("click", ()=>{ hideAll(); el("withdrawCard").classList.remove("hidden"); });
+
+el("btnSupport").addEventListener("click", ()=>{ hideAll(); el("supportCard").classList.remove("hidden"); });
+el("btnAdmin").addEventListener("click", ()=>{ hideAll(); el("adminCard").classList.remove("hidden"); });
+
+function hideAll(){ ["dashboardCard","profileCard","passbookCard","coursesCard","loginTypeCard","registerCard","refsCard","tasksCard","formsCard","withdrawCard","adminCard","supportCard"].forEach(id=>el(id).classList.add("hidden")); }
+
+/* Allowed task categories based on approvals */
+function allowedTaskCategories(){
+  if(!currentUser) return [];
+  if(currentUser===OWNER || activeUsers.includes(currentUser)){
+    const donePhoto = tasks.some(t=>t.user===currentUser && t.task==="photo" && t.status==="approved");
+    const doneVideo = tasks.some(t=>t.user===currentUser && t.task==="video" && t.status==="approved");
+    let arr = ["data","photo"];
+    if(donePhoto) arr.push("video");
+    if(doneVideo) arr.push("graphic");
+    return arr;
+  }
+  return [];
+}
+
+el("taskCategory").addEventListener("change", ()=>{
+  const cat = el("taskCategory").value;
+  const allowed = allowedTaskCategories();
+  if(!allowed.includes(cat)) el("taskNote").textContent = "আপনি এই কাজটি করতে পারছেন না — Active হন বা পূর্বের কাজ শেষ করুন।";
+  else el("taskNote").textContent = "এই কাজের জন্য প্রমাণ লিংক দিন; Admin যাচাই করে অনুমোদন দেবে।";
+});
+
+/* Submit task proof */
+el("submitTaskBtn").addEventListener("click", ()=>{
+  if(!currentUser){ alert("লগইন করুন"); return; }
+  if(!(currentUser===OWNER || activeUsers.includes(currentUser))){ alert("Active হতে হবে"); return; }
+  const cat = el("taskCategory").value;
+  const link = el("taskLink").value.trim();
+  if(!cat || !link){ alert("Task ও Proof Link দিন"); return; }
+  const allowed = allowedTaskCategories();
+  if(!allowed.includes(cat)){ alert("আপনি এই কাজটি করতে পারছেন না"); return; }
+  const reward = cat==="data"?150:
+               (cat==="photo"?70:
+               (cat==="video"?100:
+               (cat==="graphic"?200:
+               (cat==="doc_edit"?30:0))));
+  const obj = { id:Date.now(), user:currentUser, task:cat, proof:link, status:"pending", reward };
+  tasks.push(obj); saveAll(); showMsg("taskMsg","✅ Task submitted (pending approval)"); el("taskLink").value=""; renderMyTasks(); renderAllTasks(); refreshUI();
+});
+
+/* Render my tasks */
+function renderMyTasks(){
+  const tbody = el("myTasksBody"); tbody.innerHTML="";
+  tasks.filter(t=>t.user===currentUser).forEach((t,i)=>{
+    const row = `<tr><td>${i+1}</td><td>${displayTask(t.task)}</td><td><a href="${t.proof}" target="_blank">${short(t.proof)}</a></td><td>${t.status}</td><td>৳${t.reward}</td></tr>`;
+    tbody.insertAdjacentHTML('beforeend',row);
+  });
+}
+
+/* Render all tasks for admin/trainer */
+function renderAllTasks(){
+  const tbody = el("allTasksBody"); tbody.innerHTML="";
+  tasks.forEach((t,i)=>{
+    const act = (currentUser===OWNER)?`<button onclick="approveTask(${t.id})">Approve</button>`:(TRAINERS.includes(currentUser)?`<button onclick="trainerView(${t.id})">View</button>`:'');
+    const row = `<tr><td>${i+1}</td><td>${t.user}</td><td>${displayTask(t.task)}</td><td><a href="${t.proof}" target="_blank">${short(t.proof)}</a></td><td>${t.status}</td><td>৳${t.reward}</td><td>${act}</td></tr>`;
+    tbody.insertAdjacentHTML('beforeend',row);
+  });
+}
+
+/* Approve task (owner) */
+window.approveTask = function(id){
+  if(currentUser!==OWNER){ alert("Only owner"); return; }
+  const t = tasks.find(x=>x.id===id); if(!t) return;
+  t.status = "approved"; saveAll(); renderAllTasks(); renderMyTasks(); refreshUI(); alert("Approved.");
+}
+
+/* Trainer view placeholder */
+window.trainerView = function(id){ const t = tasks.find(x=>x.id===id); if(!t) return; alert("Trainer viewing proof: " + t.proof); }
+
+/* Forms */
+el("submitFormBtn").addEventListener("click", ()=>{
+  if(!currentUser){ alert("Login first"); return; }
+  // Allow inactive submit (optional)
+  if(!currentUser){ alert("Login first"); return; }
+  const f = { id:Date.now(), first:el("f_first").value.trim(), last:el("f_last").value.trim(), lang:el("f_lang").value.trim(),
+             country:el("f_country").value.trim(), whatsapp:el("f_whatsapp").value.trim(), email:el("f_email").value.trim(),
+             ref:el("f_ref").value.trim(), passMasked:el("f_pass").value?el("f_pass").value.replace(/./g,'*'):'',
+             status:"pending", submittedBy:currentUser, time:new Date().toLocaleString() };
+  if(!f.first||!f.last||!f.whatsapp){ alert("Required fields missing"); return; }
+  forms.push(f); saveAll(); showMsg("formMsg","✅ Form submitted. Trainer will contact for meeting link."); ["f_first","f_last","f_lang","f_country","f_whatsapp","f_email","f_ref","f_pass"].forEach(id=>el(id).value=''); renderPendingForms(); renderAdminForms(); refreshUI();
+});
+
+/* Render pending forms for list (owner/trainer see all) */
+function renderPendingForms(){
+  const tbody = el("pendingFormsBody"); tbody.innerHTML="";
+  let visible = [];
+  if(currentUser===OWNER || TRAINERS.includes(currentUser)) visible = forms;
+  else visible = forms.filter(f=>f.submittedBy===currentUser);
+  visible.forEach((f,i)=>{
+    const actions = (currentUser===OWNER || TRAINERS.includes(currentUser)) ? `<button onclick="openWhats('${f.whatsapp}')">WhatsApp</button> ${currentUser===OWNER?`<button onclick="markMeeting(${f.id})">Mark Meeting</button><button onclick="activateForm(${f.id})">Activate</button>`:''}` : '';
+    const row = `<tr><td>${i+1}</td><td>${f.first} ${f.last}</td><td>${f.whatsapp}</td><td>${f.country}</td><td>${f.status}</td><td>${actions}</td></tr>`;
+    tbody.insertAdjacentHTML('beforeend',row);
+  });
+}
+
+/* Admin forms */
+function renderAdminForms(){
+  const tbody = el("adminFormsBody"); if(!tbody) return; tbody.innerHTML="";
+  forms.forEach((f,i)=>{
+    const actions = `<button onclick="openWhats('${f.whatsapp}')">WhatsApp</button> <button onclick="markMeeting(${f.id})">Mark Meeting</button> <button onclick="activateForm(${f.id})">Activate</button>`;
+    const row = `<tr><td>${i+1}</td><td>${f.first} ${f.last}</td><td>${f.whatsapp}</td><td>${f.submittedBy}</td><td>${f.status}</td><td>${actions}</td></tr>`;
+    tbody.insertAdjacentHTML('beforeend',row);
+  });
+}
+
+/* WhatsApp open */
+window.openWhats = function(number){ const n = number.replace(/\s+/g,''); window.open("https://wa.me/"+n,"_blank"); }
+
+/* mark meeting */
+window.markMeeting = function(id){
+  if(!(currentUser===OWNER || TRAINERS.includes(currentUser))){ alert("Only owner/trainer"); return; }
+  const idx = forms.findIndex(f=>f.id===id); if(idx===-1) return;
+  forms[idx].status = "meeting_sent"; forms[idx].meetingAt = new Date().toLocaleString(); saveAll(); renderPendingForms(); renderAdminForms(); alert("Marked meeting sent.");
+}
+
+/* activate form (owner only) */
+window.activateForm = function(id){
+  if(currentUser!==OWNER){ alert("Only owner"); return; }
+  const idx = forms.findIndex(f=>f.id===id); if(idx===-1) return;
+  const note = prompt("Enter payment verifier (last digits) or 'ok':"); if(!note) return;
+  forms[idx].status = "activated"; forms[idx].activatedBy = currentUser; forms[idx].activatedAt = new Date().toLocaleString(); forms[idx].paymentVerifier = note;
+  // mark the filled member (whatsapp) as active
+  const memberPhone = forms[idx].whatsapp;
+  if(!activeUsers.includes(memberPhone)) activeUsers.push(memberPhone);
+  saveAll(); renderPendingForms(); renderAdminForms(); refreshUI(); alert("Activated member " + memberPhone);
+}
+
+/* Withdraw */
+el("submitWithdrawBtn").addEventListener("click", ()=>{
+  if(!currentUser){ alert("Login first"); return; }
+  if(!(currentUser===OWNER || activeUsers.includes(currentUser))){ alert("Active users only"); return; }
+  const amt = parseInt(el("withdrawAmt").value); const method = el("withdrawMethod").value; const rec = el("withdrawRecv").value.trim() || (method==="bkash"?BKASH:NAGAD);
+  if(!amt||amt<=0){ alert("Enter amount"); return; }
+  const req = { id:Date.now(), user:currentUser, amount:amt, number:rec, method, status:"pending", time:new Date().toLocaleString() };
+  withdraws.push(req); saveAll(); renderWithdraws(); showMsg("withdrawMsg","✅ Withdraw request submitted");
+});
+
+/* render withdraws */
+function renderWithdraws(){
+  const tbody = el("withdrawsBody"); tbody.innerHTML="";
+  const visible = currentUser===OWNER ? withdraws : withdraws.filter(w=>w.user===currentUser);
+  visible.forEach((w,i)=>{ const act = currentUser===OWNER?`<button onclick="approveWithdraw(${w.id})">Approve</button>`:''; const row = `<tr><td>${i+1}</td><td>${w.user}</td><td>৳${w.amount}</td><td>${w.number}</td><td>${w.status}</td><td>${act}</td></tr>`; tbody.insertAdjacentHTML('beforeend',row); });
+}
+
+/* approve withdraw */
+window.approveWithdraw = function(id){ if(currentUser!==OWNER){ alert("Only owner"); return; } const w=withdraws.find(x=>x.id===id); if(!w) return; w.status="Paid"; w.paidAt=new Date().toLocaleString(); saveAll(); renderWithdraws(); alert("Withdraw Paid."); }
+
+/* utils */
+function displayTask(t){ 
+  return t==="data"?"Data Entry":
+         t==="photo"?"Photo Editing":
+         t==="video"?"Video Editing":
+         t==="graphic"?"Graphic Design":
+         t==="doc_edit"?"Document Editing":
+         t;
+}
+function short(s){ return s.length>30? s.slice(0,28)+"...":s }
+
+
+let UNLOCK_CODE = localStorage.getItem("ms_unlock_code") || "TRS400";
+
+window.unlockWithCode = function(){
+  if(!currentUser){ alert("Login first"); return; }
+  const code = el("unlockCode").value.trim();
+  if(code === UNLOCK_CODE){
+    if(!activeUsers.includes(currentUser)) activeUsers.push(currentUser);
+    saveAll(); refreshUI();
+    alert("✅ ID Unlocked Successfully!");
+  } else {
+    alert("❌ Wrong Code");
+  }
+}
+
+window.setUnlockCode = function(){
+  if(currentUser!==OWNER){ alert("Only owner can set code"); return; }
+  const newCode = el("adminUnlockCode").value.trim();
+  if(!newCode){ alert("Enter code"); return; }
+  UNLOCK_CODE = newCode;
+  localStorage.setItem("ms_unlock_code", UNLOCK_CODE);
+  alert("Unlock code updated.");
+}
+
+
+
+/* Profile & Passbook rendering */
+el("btnProfile").addEventListener("click", ()=>{ hideAll(); el("profileCard").classList.remove("hidden"); renderProfile(); });
+el("btnPassbook").addEventListener("click", ()=>{ hideAll(); el("passbookCard").classList.remove("hidden"); renderPassbook('all'); });
+el("btnCreditHist").addEventListener("click", ()=>renderPassbook('credit'));
+el("btnDebitHist").addEventListener("click", ()=>renderPassbook('debit'));
+
+function renderProfile(){
+  el("pf_name").textContent = currentUser || 'Guest';
+  el("pf_id").textContent = currentUser ? ('ID: ' + (currentUser.substring(0,12))) : '';
+  // try to find form record for profile
+  const f = forms.find(x=>x.whatsapp===currentUser) || {};
+  el("pf_email").textContent = f.email || '';
+  el("pf_country").textContent = f.country || '';
+  el("pf_lang").textContent = f.lang || '';
+  el("pf_phone").textContent = currentUser || '';
+  el("pf_whatsapp").textContent = f.whatsapp || '';
+  el("pf_role").textContent = (currentUser===OWNER? 'Owner' : (activeUsers.includes(currentUser)?'active':'inactive'));
+  el("pf_ref").textContent = f.ref || '';
+  const myIncome = tasks.filter(t=>t.user===currentUser && t.status==='approved').reduce((s,i)=>s+i.reward,0) + (forms.filter(fr=>fr.whatsapp===currentUser && fr.status==='activated').length * 150);
+  const withdrawPaid = withdraws.filter(w=>w.user===currentUser && w.status==='Paid').reduce((s,i)=>s+i.amount,0);
+  el("pf_balance").textContent = myIncome - withdrawPaid;
+  el("pf_team").textContent = f.teamLeader || '';
+  el("pf_trainer").textContent = f.trainer || '';
+  el("pf_share_btn").onclick = ()=>{ const link = window.location.href + '?ref=' + (f.whatsapp || currentUser || 'guest'); prompt('Share this link', link); }
+}
+
+function renderPassbook(filter){
+  const tbody = el('passbookTable').querySelector('tbody'); tbody.innerHTML='';
+  let list = [];
+  // credits: approved tasks and activated forms (as bonuses)
+  tasks.filter(t=>t.user===currentUser && t.status==='approved').forEach(t=>list.push({type:'Credit', source:displayTask(t.task), amount:t.reward, desc:'Reward for '+displayTask(t.task)}));
+  forms.filter(f=>f.whatsapp===currentUser && f.status==='activated').forEach(f=>list.push({type:'Credit', source:'Form Activation', amount:150, desc:'Activation bonus'}));
+  // debits: withdraws paid or pending (show as debit when paid)
+  withdraws.filter(w=>w.user===currentUser).forEach(w=>list.push({type:(w.status==='Paid'?'Debit':'Pending'), source:'Withdraw', amount:w.amount, desc:'Withdraw ' + w.method}));
+  if(filter==='credit') list = list.filter(i=>i.type==='Credit');
+  if(filter==='debit') list = list.filter(i=>i.type==='Debit' || i.type==='Pending');
+  list.forEach((it,idx)=>{
+    const row = `<tr><td>${idx+1}</td><td>${it.type}</td><td>${it.source}</td><td>৳${it.amount}</td><td>${it.desc}</td></tr>`;
+    tbody.insertAdjacentHTML('beforeend', row);
+  });
+}
+
+
+/* Additional features: Courses, LoginType, Register, Nav Drawer, References search */
+window.joinClass = function(link){ if(!link) return alert('No class link provided'); window.open(link,'_blank'); }
+
+el("btnCourses").addEventListener("click", ()=>{ hideAll(); el("coursesCard").classList.remove("hidden"); });
+el("btnLoginType").addEventListener("click", ()=>{ hideAll(); el("loginTypeCard").classList.remove("hidden"); });
+el("btnMenuFloating").addEventListener("click", ()=>{ el('navDrawer').classList.remove('hidden'); });
+el("navClose").addEventListener("click", ()=>{ el('navDrawer').classList.add('hidden'); });
+
+window.showLoginForm = function(which){
+  const u = prompt('Enter phone number for login (for demo):');
+  if(!u) return;
+  currentUser = u.trim();
+  el("userLabel").textContent = currentUser;
+  refreshUI();
+  alert('Logged in as ' + which + ' (demo)');
+}
+
+/* Registration logic with duplicate phone check */
+el("r_submit").addEventListener("click", ()=>{
+  const name = el("r_name").value.trim();
+  const whatsapp = el("r_whatsapp").value.trim();
+  const email = el("r_email").value.trim();
+  const ref = el("r_ref").value.trim();
+  const pass = el("r_pass").value.trim();
+  if(!name || !whatsapp){ el("r_msg").textContent = 'Name and Whatsapp required'; return; }
+  // check duplicate in forms and activeUsers
+  const existsInForms = forms.some(f => f.whatsapp === whatsapp);
+  const existsActive = activeUsers.includes(whatsapp);
+  if(existsInForms || existsActive){
+    el("r_msg").textContent = '❌ User Whatsapp/phone already exists';
+    return;
+  }
+  // create new form-like registration (pending)
+  const f = { id: Date.now(), first: name.split(' ')[0]||name, last: name.split(' ').slice(1).join(' ')||'', lang:'Bangla', country: el('r_country').value||'Bangladesh', whatsapp, email, ref, passMasked: pass.replace(/./g,'*'), status:'pending', submittedBy: whatsapp, time:new Date().toLocaleString() };
+  forms.push(f); saveAll(); el("r_msg").textContent = '✅ Registered (pending activation)'; el("r_name").value=''; el("r_whatsapp").value=''; el("r_email").value=''; el("r_ref").value=''; el("r_pass").value='';
+  renderPendingForms(); renderAdminForms(); refreshUI();
+});
+
+/* Reference search */
+el("ref_search").addEventListener("click", ()=>{
+  const date = el("ref_date").value.trim();
+  const month = el("ref_month").value.trim();
+  const uid = el("ref_user").value.trim();
+  let results = forms.slice();
+  if(uid) results = results.filter(r=> (r.whatsapp||'').includes(uid) || (r.submittedBy||'').includes(uid) );
+  if(date) results = results.filter(r=> (r.time||'').startsWith(date) );
+  if(month) results = results.filter(r=> { try { const d = new Date(r.time); return (d.getMonth()+1) == parseInt(month); } catch(e){return false} });
+  const tbody = el('refResults').querySelector('tbody'); tbody.innerHTML='';
+  results.forEach((r,i)=>{
+    const row = `<tr><td>${i+1}</td><td>${r.first} ${r.last}</td><td>${r.time||''}</td><td>${r.status}</td></tr>`;
+    tbody.insertAdjacentHTML('beforeend', row);
+  });
+});
+
+/* Logout function used by nav drawer */
+window.logout = function(){ currentUser = null; el("userLabel").textContent = 'Guest'; hideAll(); el('dashboardCard').classList.remove('hidden'); refreshUI(); el('navDrawer').classList.add('hidden'); alert('Logged out'); }
+
+
+/* Role Requests storage */
+const LS_ROLE_REQ = "ms_role_requests";
+let roleRequests = JSON.parse(localStorage.getItem(LS_ROLE_REQ) || "[]");
+
+/* Show Role Request card from nav */
+function openRoleRequestCard(){
+  hideAll(); el('roleRequestCard').classList.remove('hidden');
+  renderMyRoleRequests();
+}
+
+/* Submit role request */
+el("submitRoleReqBtn").addEventListener("click", ()=>{
+  if(!currentUser){ alert("Login first"); return; }
+  const role = el("req_role").value;
+  const note = el("req_note").value.trim();
+  if(!role){ alert("Select a role"); return; }
+  // prevent duplicate pending request for same role by same user
+  const exists = roleRequests.some(r=> r.user===currentUser && r.role===role && r.status==="pending");
+  if(exists){ el("roleReqMsg").textContent = "You already have a pending request for this role."; return; }
+  const obj = { id: Date.now(), user: currentUser, role, note, status: "pending", time: new Date().toLocaleString() };
+  roleRequests.push(obj); localStorage.setItem(LS_ROLE_REQ, JSON.stringify(roleRequests)); el("roleReqMsg").textContent = "✅ Role request submitted"; el("req_role").value=''; el("req_note").value=''; renderRoleRequests(); renderMyRoleRequests(); refreshUI();
+});
+
+/* Render my requests */
+function renderMyRoleRequests(){
+  const tbody = el("myRoleReqsBody"); tbody.innerHTML = "";
+  const list = roleRequests.filter(r=> r.user===currentUser);
+  list.forEach((r,i)=>{
+    const row = `<tr><td>${i+1}</td><td>${displayRole(r.role)}</td><td>${short(r.note)}</td><td>${r.status}</td><td>${r.time}</td></tr>`;
+    tbody.insertAdjacentHTML('beforeend',row);
+  });
+}
+
+/* Render all role requests for admin */
+function renderRoleRequests(){
+  const tbody = el("roleRequestsBody"); if(!tbody) return; tbody.innerHTML="";
+  roleRequests.forEach((r,i)=>{
+    const act = (currentUser===OWNER)?`<button onclick="approveRole(${r.id})">Approve</button> <button onclick="rejectRole(${r.id})">Reject</button>`:'';
+    const row = `<tr><td>${i+1}</td><td>${r.user}</td><td>${displayRole(r.role)}</td><td>${short(r.note)}</td><td>${r.status}</td><td>${act}</td></tr>`;
+    tbody.insertAdjacentHTML('beforeend',row);
+  });
+}
+
+/* Approve / Reject by owner */
+window.approveRole = function(id){
+  if(currentUser!==OWNER){ alert("Only owner"); return; }
+  const idx = roleRequests.findIndex(r=>r.id===id); if(idx===-1) return;
+  roleRequests[idx].status = "approved";
+  roleRequests[idx].approvedBy = currentUser; roleRequests[idx].approvedAt = new Date().toLocaleString();
+  // assign role to user (store in forms record if exists, else mark in activeUsersRoles map)
+  const u = roleRequests[idx].user;
+  // try to find form entry
+  const fidx = forms.findIndex(f=>f.whatsapp===u);
+  if(fidx!==-1){
+    forms[fidx].role = roleRequests[idx].role;
+  } else {
+    // create minimal profile entry if not exists
+    forms.push({ id: Date.now()+1, first: u, last:'', whatsapp: u, country:'', lang:'', email:'', ref:'', passMasked:'', status:'activated', submittedBy:u, time:new Date().toLocaleString(), role: roleRequests[idx].role });
+    if(!activeUsers.includes(u)) activeUsers.push(u);
+  }
+  localStorage.setItem(LS_FORMS, JSON.stringify(forms));
+  localStorage.setItem(LS_ROLE_REQ, JSON.stringify(roleRequests));
+  localStorage.setItem(LS_ACTIVE, JSON.stringify(activeUsers));
+  renderRoleRequests(); renderAdminForms(); renderPendingForms(); refreshUI();
+  alert("Role approved and assigned.");
+}
+
+window.rejectRole = function(id){
+  if(currentUser!==OWNER){ alert("Only owner"); return; }
+  const idx = roleRequests.findIndex(r=>r.id===id); if(idx===-1) return;
+  roleRequests[idx].status = "rejected";
+  roleRequests[idx].rejectedBy = currentUser; roleRequests[idx].rejectedAt = new Date().toLocaleString();
+  localStorage.setItem(LS_ROLE_REQ, JSON.stringify(roleRequests));
+  renderRoleRequests(); alert("Request rejected.");
+}
+
+/* small helper to display role text */
+function displayRole(r){
+  const map = { trainer:"👨‍🏫 Trainer", team_leader:"👥 Team Leader", senior_team_leader:"⭐ Senior Team Leader", teacher:"📚 Teacher", checker:"✅ Checker", accountant:"💰 Accountant", controller:"🛡️ Controller", telecaller:"📞 Telecaller", councilor:"🎯 Councilor", dream_leader:"🌟 Dream Leader" };
+  return map[r] || r;
+}
+
+/* render role requests on load if admin */
+function _renderRoleRequestsOnLoad(){
+  renderRoleRequests();
+  renderMyRoleRequests();
+}
+
+/* also export renderRoleRequests to be used elsewhere */
+
+
+/* Conversion Report rendering */
+function renderConversion(){
+  if(!(currentUser===OWNER || ["trainer","team_leader","senior_team_leader","checker","councilor"].includes(getUserRole(currentUser)))){
+    alert("Access denied. Only admins can view this report.");
+    hideAll(); el("dashboardCard").classList.remove("hidden");
+    return;
+  }
+  const tbody = el("conversionTable").querySelector("tbody");
+  tbody.innerHTML = "";
+  // Group by date
+  const grouped = {};
+  forms.forEach(f=>{
+    const date = (f.activatedAt? new Date(f.activatedAt).toISOString().slice(0,10) : (f.time? new Date(f.time).toISOString().slice(0,10):""));
+    if(!date) return;
+    if(!grouped[date]) grouped[date] = {active:0,inactive:0,converted:0};
+    if(f.status==="activated"){ grouped[date].active++; grouped[date].converted++; }
+    else { grouped[date].inactive++; }
+  });
+  Object.keys(grouped).sort().forEach((d,i)=>{
+    const g = grouped[d];
+    const row = `<tr><td>${i+1}</td><td>${d}</td><td>${g.active}</td><td>${g.inactive}</td><td>${g.converted}</td></tr>`;
+    tbody.insertAdjacentHTML("beforeend", row);
+  });
+}
+
+/* Helper to get user role from forms */
+function getUserRole(phone){
+  const f = forms.find(x=>x.whatsapp===phone);
+  return f? f.role||"":"member";
+}
+/* onload */
+window.onload = function(){ promptLogin(); hideAll(); el("dashboardCard").classList.remove("hidden"); refreshUI(); renderAdminForms(); }
+
+
+function chooseRole(r){
+  document.getElementById("req_role").value = r;
+  alert("✅ Selected role: " + displayRole(r));
+}
+
+
+/* Work Report button only for Owner */
+el("btnWorkReport").style.display = (currentUser===OWNER) ? "inline-block" : "none";
+
+el("btnWorkReport").addEventListener("click", ()=>{
+  hideAll();
+  el("workReportCard").classList.remove("hidden");
+  renderWorkReport();
+});
+
+function renderWorkReport(){
+  if(currentUser!==OWNER){ alert("Only owner can see this"); return; }
+  const tbody = el("workReportBody"); tbody.innerHTML="";
+  let users = [...new Set(tasks.map(t=>t.user).concat(forms.map(f=>f.whatsapp)))];
+  users.forEach((u,i)=>{
+    if(!u) return;
+    const totalTasks = tasks.filter(t=>t.user===u).length;
+    const approved = tasks.filter(t=>t.user===u && t.status==="approved").length;
+    const pending = tasks.filter(t=>t.user===u && t.status==="pending").length;
+    const leads = forms.filter(f=>f.submittedBy===u).length;
+    const lastWork = tasks.filter(t=>t.user===u).sort((a,b)=>b.id-a.id)[0]?.time || "-";
+    const row = `<tr>
+      <td>${i+1}</td>
+      <td>${u}</td>
+      <td>${totalTasks}</td>
+      <td>${approved}</td>
+      <td>${pending}</td>
+      <td>${leads}</td>
+      <td>${lastWork}</td>
+    </tr>`;
+    tbody.insertAdjacentHTML("beforeend",row);
+  });
+}
+
+
+/* Featured Player logic */
+const LS_FEATURED = "ms_featured_player";
+let featuredPlayer = JSON.parse(localStorage.getItem(LS_FEATURED) || "null");
+
+function setFeaturedPlayer(){
+  if(currentUser!==OWNER){ alert("Only Owner"); return; }
+  const phone = el("fp_phone").value.trim();
+  const img = el("fp_img").value.trim();
+  if(!phone){ alert("Enter user phone"); return; }
+  featuredPlayer = { phone, img };
+  localStorage.setItem(LS_FEATURED, JSON.stringify(featuredPlayer));
+  showMsg("fp_msg","✅ Featured Player set");
+  renderFeaturedPlayer();
+}
+
+function clearFeaturedPlayer(){
+  if(currentUser!==OWNER){ alert("Only Owner"); return; }
+  featuredPlayer = null;
+  localStorage.removeItem(LS_FEATURED);
+  showMsg("fp_msg","❌ Featured Player cleared");
+  renderFeaturedPlayer();
+}
+
+function renderFeaturedPlayer(){
+  const card = el("featuredPlayerCard");
+  if(featuredPlayer){
+    card.classList.remove("hidden");
+    el("featuredName").textContent = featuredPlayer.phone;
+    if(featuredPlayer.img){
+      el("featuredContent").querySelector("div").innerHTML = '<img src="'+featuredPlayer.img+'" style="width:100px;height:100px;border-radius:50%;object-fit:cover"/>';
+    }
+  } else {
+    card.classList.add("hidden");
+  }
+}
+
+// Render featured player on load
+renderFeaturedPlayer();
+
+
+
+/* === SPLASH IMAGE (WORKING VERSION) === */
+const LS_SPLASH_IMG = "ms_splash_image_v3";
+
+/* Owner-only: upload splash image from gallery and save as data URL */
+function setSplashImageFromFile(){
+  try{
+    if(currentUser !== OWNER){ alert("Only Owner can set Splash Image"); return; }
+  }catch(e){ /* if currentUser not defined yet, still block */ alert("Only Owner can set Splash Image"); return; }
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = function(e){
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        localStorage.setItem(LS_SPLASH_IMG, ev.target.result);
+        showMsg("fp_msg","✅ Splash Image set! (Refresh / reopen to test)");
+        // Immediately preview in this session as well
+        showSplash(true);
+      }catch(err){
+        alert("Failed to save image: " + err);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+/* Owner-only: clear splash image */
+function clearSplashImage(){
+  try{
+    if(currentUser !== OWNER){ alert("Only Owner can clear Splash Image"); return; }
+  }catch(e){ alert("Only Owner can clear Splash Image"); return; }
+  localStorage.removeItem(LS_SPLASH_IMG);
+  showMsg("fp_msg","❌ Splash Image cleared");
+  showSplash();
+}
+
+/* Show splash popup. if instantPreview true, show immediately without delay */
+function showSplash(instantPreview){
+  const link = localStorage.getItem(LS_SPLASH_IMG);
+  const splash = document.getElementById("splashPopup");
+  const img = document.getElementById("splashImage");
+  if(!splash || !img){
+    return;
+  }
+  if(link){
+    img.src = link;
+    // ensure image is loaded before showing to avoid blank flash
+    img.onload = function(){
+      // block page scroll while splash visible
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      splash.style.display = "flex";
+      // small fade-in class for smoothness (if CSS present)
+      setTimeout(()=>{ splash.style.opacity = '1'; }, 20);
+    };
+    // In case image already cached
+    if(img.complete) img.onload();
+  } else {
+    splash.style.display = "none";
+    splash.style.opacity = '0';
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }
+}
+
+/* Close splash */
+function closeSplash(){
+  const splash = document.getElementById("splashPopup");
+  if(!splash) return;
+  splash.style.display = "none";
+  splash.style.opacity = '0';
+  document.documentElement.style.overflow = '';
+  document.body.style.overflow = '';
+}
+
+/* Ensure close button works and splash auto-shows on full load */
+window.addEventListener("load", function(){
+  const closeBtn = document.getElementById("splashClose");
+  if(closeBtn){
+    closeBtn.addEventListener("click", function(e){
+      e.preventDefault();
+      closeSplash();
+    });
+  }
+  // Always try to show splash on load
+  try{ showSplash(); }catch(e){ console.warn("showSplash error", e); }
+});
+
+// === User Profile Picture Upload ===
+function loadUserProfilePic(phone){
+  const users = JSON.parse(localStorage.getItem(LS_USERS) || "{}");
+  if(users[phone] && users[phone].pic){
+    document.getElementById("profilePicPreview").src = users[phone].pic;
+    document.getElementById("profilePicPreview").style.display = "block";
+  } else {
+    document.getElementById("profilePicPreview").style.display = "none";
+  }
+}
+
+document.getElementById("profilePicInput").addEventListener("change", function(){
+  const file = this.files[0];
+  if(file && currentUser){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      let users = JSON.parse(localStorage.getItem(LS_USERS) || "{}");
+      if(!users[currentUser]) users[currentUser] = { balance:0 };
+      users[currentUser].pic = e.target.result;
+      localStorage.setItem(LS_USERS, JSON.stringify(users));
+      loadUserProfilePic(currentUser);
+      showMsg("profileMsg","✅ Profile picture updated!");
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// === Show featured popup with user's profile pic ===
+function showFeaturedPopup(){
+  if(featuredPlayer && featuredPlayer.phone){
+    const users = JSON.parse(localStorage.getItem(LS_USERS) || "{}");
+    const popup = document.getElementById("featuredPopup");
+    const img = document.getElementById("popupImg");
+    if(users[featuredPlayer.phone] && users[featuredPlayer.phone].pic){
+      img.src = users[featuredPlayer.phone].pic;
+      popup.style.display = "flex";
+    }
+  }
+}
+
+document.getElementById("popupClose").addEventListener("click", ()=>{
+  document.getElementById("featuredPopup").style.display="none";
+});
+
+// Call load profile pic when rendering profile
+function renderProfile(){
+  const users = JSON.parse(localStorage.getItem(LS_USERS) || "{}");
+  const u = users[currentUser] || { balance:0 };
+  document.getElementById("profilePhone").textContent = currentUser;
+  document.getElementById("profileBalance").textContent = u.balance;
+  loadUserProfilePic(currentUser);
+}
+
+// Always show popup on load if featuredPlayer set
+window.addEventListener("load", ()=>{ showFeaturedPopup(); });
+
+/* === SPLASH: Countdown & Skip (Free Fire Style) === */
+const SPLASH_SKIP_SECONDS = 3; // seconds before Skip becomes active (you can change)
+
+function startSplashCountdown(){
+  const timerEl = document.getElementById('splashTimer');
+  const skipBtn = document.getElementById('splashSkip');
+  if(!timerEl || !skipBtn) return;
+  let remaining = SPLASH_SKIP_SECONDS;
+  skipBtn.disabled = true;
+  timerEl.textContent = remaining;
+  timerEl.style.display = 'inline-block';
+  skipBtn.textContent = 'Skip ('+remaining+')';
+  const iv = setInterval(()=>{
+    remaining -= 1;
+    if(remaining > 0){
+      timerEl.textContent = remaining;
+      skipBtn.textContent = 'Skip ('+remaining+')';
+    } else {
+      clearInterval(iv);
+      timerEl.style.display = 'none';
+      skipBtn.textContent = 'Skip';
+      skipBtn.disabled = false;
+    }
+  },1000);
+}
+
+/* modify showSplash to start countdown when showing */
+(function enhanceShowSplash(){
+  // wrap original showSplash if present
+  try{
+    const originalShow = window.showSplash || function(){ /* no-op */ };
+    window.showSplash = function(instantPreview){
+      originalShow(instantPreview);
+      // start countdown only when splash visible
+      const splash = document.getElementById('splashPopup');
+      if(splash && splash.style.display === 'flex'){
+        // small delay to let image load then start countdown
+        setTimeout(()=>{ startSplashCountdown(); }, 150);
+      }
+    };
+  }catch(e){
+    console.warn('enhanceShowSplash error', e);
+  }
+})();
+
+// hook skip button
+document.addEventListener('DOMContentLoaded', ()=>{
+  const skip = document.getElementById('splashSkip');
+  if(skip){
+    skip.addEventListener('click', function(e){
+      e.preventDefault();
+      // only allow skip if not disabled
+      if(this.disabled) return;
+      // close splash
+      const splash = document.getElementById('splashPopup');
+      if(splash) splash.style.display = 'none';
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    });
+  }
+});
+
+</script>
+<div class="card hidden" id="workReportCard">
+<h3>📊 Work Report</h3>
+<div class="muted">শুধু Owner দেখতে পারবে কে কত কাজ করছে</div>
+<div class="table-container" style="margin-top:12px">
+<table>
+<thead>
+<tr><th>#</th><th>User</th><th>Total Tasks</th><th>Approved</th><th>Pending</th><th>Leads</th><th>Last Work</th></tr>
+</thead>
+<tbody id="workReportBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="featuredPopup" style="position:fixed;top:0;left:0;width:100%;height:100%;
+background:rgba(0,0,0,0.9);display:none;justify-content:center;align-items:center;z-index:99999;">
+<div id="popupContent" style="position:relative;width:100%;height:100%;display:flex;
+  justify-content:center;align-items:center;">
+<span id="popupClose" style="position:absolute;top:16px;right:20px;font-size:32px;
+    color:#fff;cursor:pointer;z-index:100000">✖</span>
+<img id="popupImg" src="" style="max-width:100%;max-height:100%;object-fit:contain"/>
+</div>
+</div>
+
+<!-- Splash Popup (auto show on load) -->
+<div id="splashPopup" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#000;display:none;justify-content:center;align-items:center;z-index:999999;opacity:0;transition:opacity 220ms ease-in-out;">
+  <div style="width:100%;height:100%;display:flex;justify-content:center;align-items:center;position:relative;">
+    <button id="splashClose" style="position:absolute;top:18px;right:18px;z-index:1000000;background:transparent;border:none;color:#fff;font-size:30px;cursor:pointer;">✖</button>
+    <img id="splashImage" src=\"\" alt=\"Splash\" style="max-width:100%;max-height:100%;object-fit:contain;"/>
+  </div>
+</div>
+
+
+<script>
+// --- STM: Custom Login + First-time Change Password flow ---
+const COMPANY_DEFAULT_PW = "12345678";
+const OWNER_PHONE = "01876373921";
+const OWNER_PW = "Owner123";
+const LS_USER_PW_MAP = "ms_user_pw_map_v1";
+
+function getPwMap(){ try{ return JSON.parse(localStorage.getItem(LS_USER_PW_MAP) || "{}"); }catch(e){ return {}; } }
+function setPwMap(m){ localStorage.setItem(LS_USER_PW_MAP, JSON.stringify(m)); }
+
+function ensureCustomLoginHtml(){
+  if(document.getElementById('customLoginModal')) return;
+  const div = document.createElement('div');
+  div.id = "customLoginModal";
+  div.style = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;align-items:flex-start;justify-content:center;padding-top:60px;z-index:999999;";
+  div.innerHTML = `
+    <div style="width:96%;max-width:420px;background:#fff;border-radius:10px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,0.3);font-family:Inter,system-ui;">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:18px;font-weight:700">🔐 Login</div>
+        <div style="font-size:13px;color:#666">Company password: <b>${COMPANY_DEFAULT_PW}</b></div>
+      </div>
+      <div style="margin-top:12px">
+        <label style="font-size:13px;color:#444">Phone (01...)</label>
+        <input id="cust_login_phone" placeholder="01XXXXXXXXX" style="width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #ccd"/>
+      </div>
+      <div style="margin-top:10px">
+        <label style="font-size:13px;color:#444">Password</label>
+        <input id="cust_login_pass" placeholder="Password" type="password" style="width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #ccd"/>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button id="cust_login_btn" style="flex:1;padding:10px;border-radius:8px;background:#0b66c2;color:#fff;border:0;cursor:pointer">Login</button>
+        <button id="cust_reg_btn" style="padding:10px;border-radius:8px;background:#6c757d;color:#fff;border:0;cursor:pointer">Register</button>
+      </div>
+      <div id="cust_login_msg" style="margin-top:10px;color:#b00;font-size:13px;min-height:18px"></div>
+      <div style="margin-top:8px;font-size:12px;color:#555">নতুন ইউজার প্রথমে কোম্পানির পাসওয়ার্ড দিয়ে লগইন করবে, তারপর আপনাকে পাসওয়ার্ড চেঞ্জ করতে বলা হবে।</div>
+    </div>
+  `;
+  document.body.appendChild(div);
+
+  document.getElementById('cust_reg_btn').addEventListener('click', ()=>{
+    try{
+      if(typeof hideAll === 'function') hideAll();
+      const r = document.getElementById('registerCard');
+      if(r){
+        r.classList.remove('hidden');
+        document.getElementById('customLoginModal').style.display = 'none';
+        return;
+      }
+    }catch(e){}
+    alert('Please use the Register form.');
+  });
+
+  document.getElementById('cust_login_btn').addEventListener('click', customLoginHandler);
+}
+
+function custShowMsg(txt, color='#b00'){ const el = document.getElementById('cust_login_msg'); if(el){ el.style.color=color; el.textContent = txt; setTimeout(()=>{ if(el) el.textContent=''; },6000); } }
+
+function customLoginHandler(){
+  const phoneInput = document.getElementById('cust_login_phone');
+  const passInput = document.getElementById('cust_login_pass');
+  if(!phoneInput || !passInput) return;
+  let phone = phoneInput.value.trim();
+  const pass = passInput.value;
+  if(!phone || !pass){ custShowMsg('Phone and password required'); return; }
+  phone = phone.replace(/\s+/g,'');
+  if(phone === OWNER_PHONE){
+    if(pass === OWNER_PW){
+      proceedAfterLogin(phone, false);
+    } else {
+      custShowMsg('Owner password wrong');
+    }
+    return;
+  }
+  const pwmap = getPwMap();
+  if(pwmap[phone]){
+    if(pass === pwmap[phone]){
+      proceedAfterLogin(phone, false);
+    } else {
+      custShowMsg('Password incorrect');
+    }
+  } else {
+    if(pass === COMPANY_DEFAULT_PW){
+      proceedAfterLogin(phone, true);
+    } else {
+      custShowMsg('User not registered or wrong password. Use company password for first login.');
+    }
+  }
+}
+
+function proceedAfterLogin(phone, isFirstLogin){
+  try{
+    currentUser = phone;
+    const lbl = document.getElementById('userLabel');
+    if(lbl) lbl.textContent = phone;
+    const ph = document.getElementById('userPhone');
+    if(ph) ph.textContent = (phone === OWNER_PHONE ? "Owner" : "");
+  }catch(e){}
+  const modal = document.getElementById('customLoginModal');
+  if(modal) modal.style.display = 'none';
+  try{ if(typeof refreshUI === 'function') refreshUI(); }catch(e){}
+  if(isFirstLogin && phone !== OWNER_PHONE){
+    setTimeout(()=>{ showChangePasswordModal(true); }, 300);
+  } else {
+    alert('Logged in as ' + phone);
+  }
+}
+
+function ensureChangePasswordHtml(){
+  if(document.getElementById('changePwModal')) return;
+  const div = document.createElement('div');
+  div.id = "changePwModal";
+  div.style = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:1000000;";
+  div.innerHTML = `
+    <div style="width:96%;max-width:420px;background:#fff;border-radius:10px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,0.3);font-family:Inter,system-ui;">
+      <div style="font-size:18px;font-weight:700">🔐 Change Password</div>
+      <div style="margin-top:12px">
+        <label style="font-size:13px;color:#444">New Password</label>
+        <input id="cust_new_pw" placeholder="Enter new password" type="password" style="width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #ccd"/>
+      </div>
+      <div style="margin-top:10px">
+        <label style="font-size:13px;color:#444">Confirm Password</label>
+        <input id="cust_new_pw_confirm" placeholder="Confirm new password" type="password" style="width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #ccd"/>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button id="cust_change_pw_btn" style="flex:1;padding:10px;border-radius:8px;background:#28a745;color:#fff;border:0;cursor:pointer">Save Password</button>
+      </div>
+      <div id="cust_change_msg" style="margin-top:10px;color:#b00;font-size:13px;min-height:18px"></div>
+      <div style="margin-top:8px;font-size:12px;color:#555">পাসওয়ার্ড কমপক্ষে 8 অক্ষরের হতে হবে।</div>
+    </div>
+  `;
+  document.body.appendChild(div);
+
+  document.getElementById('cust_change_pw_btn').addEventListener('click', function(){
+    const newPw = document.getElementById('cust_new_pw').value;
+    const conf = document.getElementById('cust_new_pw_confirm').value;
+    const msg = document.getElementById('cust_change_msg');
+    if(!newPw || !conf){ if(msg) msg.textContent = 'Enter both fields'; return; }
+    if(newPw !== conf){ if(msg) msg.textContent = 'Passwords do not match'; return; }
+    if(newPw.length < 8){ if(msg) msg.textContent = 'Password must be at least 8 characters'; return; }
+    try{
+      const map = getPwMap();
+      map[currentUser] = newPw;
+      setPwMap(map);
+      if(msg) { msg.style.color = '#080'; msg.textContent = 'Password updated successfully!'; }
+      setTimeout(()=>{ document.getElementById('changePwModal').style.display = 'none'; alert('Password changed. From next login use your new password.'); }, 900);
+    }catch(e){
+      if(msg) msg.textContent = 'Save failed: ' + e;
+    }
+  });
+}
+
+function showChangePasswordModal(forceShow){
+  ensureChangePasswordHtml();
+  const modal = document.getElementById('changePwModal');
+  if(!modal) return;
+  modal.style.display = 'flex';
+  const np = document.getElementById('cust_new_pw'); const cp = document.getElementById('cust_new_pw_confirm'); const msg = document.getElementById('cust_change_msg');
+  if(np) np.value = ''; if(cp) cp.value = ''; if(msg) { msg.textContent=''; msg.style.color='#b00' }
+  if(forceShow){
+    setTimeout(()=>{ if(np) np.focus(); },200);
+  }
+}
+
+function overridePromptLogin(){
+  window.promptLogin = function(){
+    ensureCustomLoginHtml();
+    document.getElementById('customLoginModal').style.display = 'flex';
+    setTimeout(()=>{ const p = document.getElementById('cust_login_phone'); if(p) p.focus(); },200);
+  };
+}
+
+(function initCustomLogin(){
+  overridePromptLogin();
+  ensureCustomLoginHtml();
+  ensureChangePasswordHtml();
+  try{
+    if(!currentUser){
+      document.addEventListener('DOMContentLoaded', function(){ document.getElementById('customLoginModal').style.display = 'flex'; });
+      if(document.readyState === 'complete' || document.readyState === 'interactive'){
+        document.getElementById('customLoginModal').style.display = 'flex';
+      }
+    }
+  }catch(e){}
+})();
+</script>
+
+</body>
+</html>
